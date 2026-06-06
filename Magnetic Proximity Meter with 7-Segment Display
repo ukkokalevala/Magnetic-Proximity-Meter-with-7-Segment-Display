@@ -1,0 +1,59 @@
+// Magnetic Proximity Meter - Adjustable Sensitivity
+int segmentPins[] = {2, 3, 4, 5, 6, 7, 8};
+int hallSensorPin = A0;
+
+// ===== ADJUST THIS VALUE =====
+int SENSITIVITY = 150;  // Lower = responds from farther away
+                         // Try: 50 (very far), 150 (medium), 380 (close)
+// =============================
+
+byte digits[10][7] = {
+  {1,1,1,1,1,1,0}, // 0
+  {0,1,1,0,0,0,0}, // 1
+  {1,1,0,1,1,0,1}, // 2
+  {1,1,1,1,0,0,1}, // 3
+  {0,1,1,0,0,1,1}, // 4
+  {1,0,1,1,0,1,1}, // 5
+  {1,0,1,1,1,1,1}, // 6
+  {1,1,1,0,0,0,0}, // 7
+  {1,1,1,1,1,1,1}, // 8
+  {1,1,1,1,0,1,1}  // 9
+};
+
+void setup() {
+  for (int i = 0; i < 7; i++) {
+    pinMode(segmentPins[i], OUTPUT);
+  }
+  pinMode(hallSensorPin, INPUT);
+  Serial.begin(9600);
+  
+  displayDigit(0);
+  Serial.print("Sensitivity set to: ");
+  Serial.println(SENSITIVITY);
+  Serial.println("Lower number = responds from farther away");
+}
+
+void loop() {
+  int rawValue = analogRead(hallSensorPin);
+  int distanceFromCenter = abs(rawValue - 512);
+  
+  // Use SENSITIVITY as the max distance
+  int displayNumber = map(distanceFromCenter, 0, SENSITIVITY, 0, 9);
+  displayNumber = constrain(displayNumber, 0, 9);
+  
+  displayDigit(displayNumber);
+  
+  // Optional: Show raw distance in Serial Monitor
+  Serial.print("Distance: ");
+  Serial.print(distanceFromCenter);
+  Serial.print(" → ");
+  Serial.println(displayNumber);
+  
+  delay(50);
+}
+
+void displayDigit(int digit) {
+  for (int i = 0; i < 7; i++) {
+    digitalWrite(segmentPins[i], digits[digit][i]);
+  }
+}
